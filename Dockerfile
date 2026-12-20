@@ -15,7 +15,11 @@ RUN npm run build
 
 FROM php:8.5-fpm-alpine
 
-RUN apk add --no-cache nginx \
+# `apk upgrade` pulls Alpine security fixes (sqlite, OpenSSL, busybox) that land
+# before a new php tag is cut. Coolify builds without --pull, so the cached base
+# can be weeks old; this layer is what keeps the image current on a rebuild.
+RUN apk upgrade --no-cache \
+	&& apk add --no-cache nginx \
 	&& mkdir -p /data /var/lib/ivfi/sessions /run/nginx \
 	&& chown -R www-data:www-data /var/lib/ivfi
 
